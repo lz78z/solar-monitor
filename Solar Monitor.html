@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Monitor - Démo</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f3;color:#19352b}
+header{background:#102d27;color:white;padding:25px}
+header h1{margin:0}
+header p{color:#c3d6c9}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:15px;background:white}
+button{border:0;padding:12px 16px;border-radius:9px;cursor:pointer;background:#e8eee9;color:#19352b}
+button.active,button:hover{background:#193e31;color:white}
+main{max-width:1100px;margin:auto;padding:20px}
+h2{margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.card{background:white;border-radius:14px;padding:22px;box-shadow:0 2px 12px #0000000a}
+.card small{color:#718078}
+.value{font-size:30px;font-weight:bold;margin:12px 0}
+.green{color:#25834d}
+.panel{background:white;padding:22px;border-radius:14px;margin-top:18px}
+.status{background:#e2f4e7;color:#237544;padding:6px 10px;border-radius:20px}
+.page{display:none}
+.page.active{display:block}
+footer{text-align:center;color:#718078;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>☀️ SOLAR MONITOR</h1>
+<p>Plateforme de supervision photovoltaïque</p>
+<span class="status">● Installation opérationnelle</span>
+</header>
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Vue générale</button>
+<button onclick="showPage('production',this)">Production</button>
+<button onclick="showPage('equipment',this)">Équipements</button>
+<button onclick="showPage('history',this)">Historique</button>
+<button onclick="showPage('alerts',this)">Alertes</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h2>Vue générale</h2>
+<p>Bienvenue sur votre espace de supervision solaire.</p>
+<div class="cards">
+<div class="card"><small>Production instantanée</small><div class="value green" id="power">4,8 kW</div><small>Puissance actuelle</small></div>
+<div class="card"><small>Production du jour</small><div class="value">28,6 kWh</div><small>Énergie produite</small></div>
+<div class="card"><small>Consommation</small><div class="value">18,2 kWh</div><small>Énergie utilisée</small></div>
+<div class="card"><small>Batterie</small><div class="value green">85 %</div><small>Charge disponible</small></div>
+<div class="card"><small>Injection réseau</small><div class="value">10,4 kWh</div><small>Énergie injectée</small></div>
+<div class="card"><small>Rendement</small><div class="value green">92,4 %</div><small>Performance estimée</small></div>
+</div>
+<div class="panel">
+<h3>📈 Production solaire</h3>
+<canvas id="chart1"></canvas>
+</div>
+</section>
+<section id="production" class="page">
+<h2>Production solaire</h2>
+<div class="cards">
+<div class="card"><small>Énergie quotidienne</small><div class="value">28,6 kWh</div></div>
+<div class="card"><small>Puissance maximale</small><div class="value">5,1 kW</div></div>
+</div>
+<div class="panel"><h3>Courbe de production</h3><canvas id="chart2"></canvas></div>
+</section>
+<section id="equipment" class="page">
+<h2>Équipements</h2>
+<div class="cards">
+<div class="card">☀️ <h3>Panneaux photovoltaïques</h3>6 panneaux - 4,5 kWc<br><span class="status">Opérationnel</span></div>
+<div class="card">⚡ <h3>Onduleur</h3>Solar Inverter - 5 kW<br><span class="status">Opérationnel</span></div>
+<div class="card">🔋 <h3>Batterie</h3>Stockage - 10 kWh<br><span class="status">Opérationnelle</span></div>
+<div class="card">🏠 <h3>Compteur réseau</h3>Mesure bidirectionnelle<br><span class="status">Opérationnel</span></div>
+</div>
+</section>
+<section id="history" class="page">
+<h2>Historique de production</h2>
+<div class="panel">
+<h3>Production des 7 derniers jours</h3>
+<canvas id="chart3"></canvas>
+</div>
+</section>
+<section id="alerts" class="page">
+<h2>Alertes et notifications</h2>
+<div class="panel">
+<h3 class="green">✓ Production normale</h3>
+<p>Les panneaux produisent normalement.</p>
+<small>Aujourd'hui - 12:30</small>
+</div>
+<div class="panel">
+<h3 class="green">✓ Batterie chargée</h3>
+<p>Niveau de charge : 85 %.</p>
+<small>Aujourd'hui - 11:45</small>
+</div>
+<div class="panel">
+<h3 class="green">✓ Aucun défaut détecté</h3>
+<p>Tous les équipements fonctionnent correctement.</p>
+</div>
+</section>
+<div class="panel">
+<strong>Mode démonstration</strong>
+<p>Toutes les données présentées sont fictives et servent uniquement à illustrer une installation photovoltaïque.</p>
+<button onclick="toggleSimulation()" id="simButton">Arrêter la simulation</button>
+</div>
+</main>
+<footer>Solar Monitor © 2026 - Démonstration photovoltaïque</footer>
+<script>
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+const labels=['7h','8h','9h','10h','11h','12h','13h','14h','15h','16h','17h','18h'];
+const production=[0.2,0.8,1.8,3.4,4.5,5.1,4.9,4.5,3.8,2.7,1.3,0.3];
+function makeChart(id,labels,data,type='line'){
+new Chart(document.getElementById(id),{
+type:type,
+data:{labels:labels,datasets:[{
+label:'Production solaire (kW)',
+data:data,
+backgroundColor:type==='bar'?'#65ad79':'#65ad7933',
+borderColor:'#39965c',
+borderWidth:2,
+fill:type==='line',
+tension:.4
+}]},
+options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+});
+}
+makeChart('chart1',labels,production);
+makeChart('chart2',labels,production);
+makeChart('chart3',['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],[18,22,25,19,28,31,27],'bar');
+let running=true;
+function toggleSimulation(){
+running=!running;
+document.getElementById('simButton').textContent=running?'Arrêter la simulation':'Démarrer la simulation';
+}
+setInterval(()=>{
+if(!running)return;
+document.getElementById('power').textContent=(3.5+Math.random()*1.8).toFixed(1).replace('.',',')+' kW';
+},3000);
+</script>
+</body>
+</html>
